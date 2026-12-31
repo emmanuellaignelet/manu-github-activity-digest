@@ -37,3 +37,26 @@ python -m unittest discover -s tests -v
 - Les quotas ou erreurs réseau peuvent interrompre l'exécution ; le programme signale une erreur plutôt que de présenter un résultat incomplet comme un succès.
 
 Documentation : https://docs.github.com/fr/rest/activity/events
+
+## Workflow Mistral Studio (`studio-worker/`)
+
+Ce dépôt héberge aussi un workflow Mistral Workflows (SDK v4, dossier `studio-worker/`) qui publie un digest d'activité d'un dépôt dans votre conversation Slack avec vous-même : les PRs fusionnées depuis une date et les PRs ouvertes hors brouillon avec leur statut de revue, chacune avec un résumé en une ligne en français et un lien.
+
+### Utilisation
+
+1. Déployer `studio-worker/` en déploiement managé Mistral Cloud (répertoire de build : `studio-worker`, Dockerfile : `Dockerfile`, déploiement **hardened** requis pour le mode on-behalf-of).
+2. Lancer le workflow `github-activity-digest` depuis Studio avec une entrée comme :
+
+   ```json
+   {"repo": "owner/nom", "since": "2026-01-01"}
+   ```
+
+   `slack_user_id` est facultatif : sans lui, le workflow résout votre identifiant Slack et publie dans votre conversation avec vous-même.
+3. Le workflow s'exécute en votre nom (on-behalf-of) : il utilise vos credentials personnels des connecteurs `github_app` et `slack`. Il ne peut donc pas être lancé par une planification.
+
+### Tests du worker
+
+```bash
+cd studio-worker
+python3 -m unittest discover -s tests -v
+```
